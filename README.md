@@ -1,73 +1,143 @@
-# React + TypeScript + Vite
+# Zustand Implementation Practice
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A simple project to learn how to manage global state using **Zustand** with **React** and **TypeScript**. This project shows how to create a store, read data, and update it without using complex tools like Context API or Redux.
 
-Currently, two official plugins are available:
+## 📂 Project Structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```text
+└── 📁zustand
+    └── 📁.vscode
+        ├── settings.json
+    └── 📁public
+        ├── vite.svg
+    └── 📁src
+        └── 📁assets
+            ├── counterStore.png
+            ├── countUse.png
+            ├── react.svg
+            ├── setCountUse.png
+        └── 📁components
+            └── 📁Counter
+                ├── Count.tsx
+                ├── Counter.tsx
+                ├── CounterContainer.tsx
+                ├── CounterController.tsx
+                ├── CounterFunc.tsx
+        └── 📁store
+            ├── useCounterStore.ts
+        ├── App.css
+        ├── App.tsx
+        ├── index.css
+        ├── main.tsx
+    ├── .gitignore
+    ├── eslint.config.js
+    ├── index.html
+    ├── package-lock.json
+    ├── package.json
+    ├── README.md
+    ├── tsconfig.app.json
+    ├── tsconfig.json
+    ├── tsconfig.node.json
+    └── vite.config.ts
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🛠️ How it Works
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Store Declaration
+
+This is where we define our global state. We use an `interface` to tell TypeScript what our data looks like. The store holds the `count` value and a function called `setCount` to change it.
+
+```jsx
+import { create } from "zustand";
+
+interface CounterState {
+  count: number;
+  setCount: (value: number) => void;
+}
+
+const useCounterStore =
+  create <
+  CounterState >
+  ((set) => ({
+    count: 0,
+    setCount: (value) => set({ count: value }),
+  }));
+
+export default useCounterStore;
 ```
+
+_File: `src/store/useCounterStore.ts_`
+
+### 2. Using the Count (Visualizer)
+
+To show the number on the screen, we use a **selector**. This tells the component to only watch the `count` variable. This makes the app faster because the component only updates when the count changes.
+
+```jsx
+import useCounterStore from "../../store/useCounterStore";
+
+const Count = () => {
+  const count = useCounterStore((state) => state.count);
+  return (
+    <div className="md:p-10 p-5 lg:py-20 rounded-3xl flex flex-col gap-5 items-center border-2 border-black w-full">
+      <h2 className="text-2xl font-bold">Counter Visualizer</h2>
+      <h3 className="text-purple-800 text-3xl font-medium">Count = {count}</h3>
+    </div>
+  );
+};
+
+export default Count;
+```
+
+_File: `src/components/Counter/Count.tsx_`
+
+### 3. Updating the Count (Modifier)
+
+To change the data, we call the `setCount` method from the store. In this example, clicking the button takes the current count and adds **+1** to it.
+
+```jsx
+import useCounterStore from "../../store/useCounterStore";
+
+const CounterFunc = () => {
+  const setCount = useCounterStore((state) => state.setCount);
+  const count = useCounterStore((state) => state.count);
+
+  return (
+    <div className="md:p-10 p-5 lg:py-20 rounded-3xl flex flex-col gap-5 items-center border-2 w-full">
+      <h2 className="text-2xl font-bold">Counter Modifier</h2>
+      <button
+        onClick={() => setCount(count + 1)}
+        className="px-8 cursor-pointer py-2 rounded-xl bg-purple-700 text-white hover:bg-purple-800 text-lg font-medium"
+      >
+        Count +1
+      </button>
+    </div>
+  );
+};
+
+export default CounterFunc;
+```
+
+_File: `src/components/Counter/CounterFunc.tsx_`
+
+---
+
+## ✨ Features
+
+- **Simple:** No need for Providers to wrap the app.
+- **Fast:** Components only re-render when the specific data they use changes.
+- **Type Safe:** Uses TypeScript to prevent errors while coding.
+
+## Conclusion
+
+Thank you for checking out my repository. If you have any feedback or suggestions, feel free to reach out!
+
+---
+
+Developed by **Md Rakibul Islam Rakib**
+
+- **Email:** [mdrakibulislam11928@gmail.com](mailto:mdrakibulislam11928@gmail.com)
+- **Phone:** [+8801955151970](tel:+8801955151970)
+- **LinkedIn:** [linkedin.com/in/webdev-rakib](https://www.linkedin.com/in/webdev-rakib/)
